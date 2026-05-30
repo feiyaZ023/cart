@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小克的购物车.PICT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3efe1;
+    --ink:#000;
+    --paper2:#e4dfcd;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:"DotGothic16","PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    background-image:
+      linear-gradient(45deg,#c9c3ae 25%,transparent 25%,transparent 75%,#c9c3ae 75%),
+      linear-gradient(45deg,#c9c3ae 25%,transparent 25%,transparent 75%,#c9c3ae 75%);
+    background-size:3px 3px;background-position:0 0,1.5px 1.5px;
+    min-height:100vh;
+    cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='24'%3E%3Cpath d='M0 0 L0 17 L4 13 L7 20 L9 19 L6 12 L12 12 Z' fill='%23000' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E") 0 0, auto;
+  }
+
+  .menubar{
+    position:sticky;top:0;z-index:50;background:#fff;border-bottom:2px solid var(--ink);
+    display:flex;align-items:center;gap:20px;padding:4px 14px;font-size:15px;
+  }
+  .menubar .apple{font-size:16px;}
+  .menubar .clock{margin-left:auto;font-family:"Silkscreen";font-size:11px;}
+
+  .desk{max-width:920px;margin:0 auto;padding:26px 14px 80px;position:relative;}
+
+  .motif{position:absolute;pointer-events:none;}
+
+  .window{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);position:relative;}
+  .titlebar{display:flex;align-items:center;gap:6px;height:24px;padding:0 6px;border-bottom:2px solid var(--ink);
+    background:repeating-linear-gradient(var(--ink) 0 1px,#fff 1px 3px);}
+  .tb-box{width:14px;height:14px;background:#fff;border:2px solid var(--ink);flex-shrink:0;}
+  .tb-title{background:var(--paper);padding:0 16px;font-size:15px;line-height:22px;margin:0 auto;white-space:nowrap;}
+
+  .win-body{display:flex;}
+  .scroller{flex:1;min-width:0;}
+  .scrollbar{width:18px;border-left:2px solid var(--ink);flex-shrink:0;display:flex;flex-direction:column;background:#fff;}
+  .sb-arrow{height:18px;border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:11px;background:var(--paper2);}
+  .sb-track{flex:1;background-image:radial-gradient(var(--ink) 0.6px,transparent 0.7px);background-size:3px 3px;}
+  .sb-thumb{height:64px;margin:64px 2px 0;background:var(--paper2);border:2px solid var(--ink);}
+  .sb-arrow.bottom{border-bottom:none;border-top:2px solid var(--ink);}
+
+  .listhead{display:grid;grid-template-columns:34px 1fr 100px 88px;align-items:stretch;font-size:13px;
+    border-bottom:2px solid var(--ink);background:repeating-linear-gradient(var(--ink) 0 1px,#fff 1px 3px);}
+  .listhead>div{background:var(--paper);padding:4px 8px;margin:2px 0;display:flex;align-items:center;justify-content:center;}
+  .listhead>div.l{justify-content:flex-start;}
+  .listhead>div:not(:last-child){border-right:1px solid var(--ink);}
+
+  .row{display:grid;grid-template-columns:34px 1fr 100px 88px;align-items:center;border-bottom:1px dotted var(--ink);padding:12px 0;}
+  .row:last-child{border-bottom:none;}
+  .row.sel{background:var(--ink);color:var(--paper);}
+  .row.sel .spec,.row.sel .addtime{color:var(--paper);}
+  .row.oos{opacity:.9;}
+
+  .cell-ck{display:flex;justify-content:center;}
+  .ckbox{width:17px;height:17px;background:#fff;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-family:"Silkscreen";font-size:13px;font-weight:700;color:#000;line-height:1;}
+  .ckbox.x::after{content:"X";}
+
+  .cell-prod{display:flex;gap:12px;align-items:flex-start;padding:0 6px;cursor:pointer;}
+  .stamp{width:52px;height:52px;flex-shrink:0;background:#fff;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);padding:5px;}
+  .stamp svg{display:block;width:100%;height:100%;}
+  .pname{font-size:16px;font-weight:700;line-height:1.45;margin-bottom:4px;}
+  .spec{font-size:13px;color:#4a463a;line-height:1.35;}
+  .spec .cat{border:1px solid currentColor;padding:0 5px;margin-right:6px;font-size:12px;}
+  .addtime{font-family:"Silkscreen";font-size:9px;color:#5a5446;margin-top:6px;letter-spacing:.5px;}
+  .reasonbtn{margin-top:9px;font-family:"DotGothic16";font-size:13px;cursor:pointer;background:var(--paper);
+    border:2px solid var(--ink);border-radius:9px;padding:2px 14px;box-shadow:2px 2px 0 var(--ink);color:var(--ink);}
+  .reasonbtn:active{box-shadow:0 0 0 var(--ink);transform:translate(2px,2px);}
+
+  .cell-price{text-align:center;font-size:15px;font-weight:700;line-height:1.35;}
+  .cell-price .was{font-size:12px;font-weight:400;text-decoration:line-through;opacity:.55;}
+  .cell-price .save{font-family:"Silkscreen";font-size:9px;border:1px solid currentColor;padding:0 4px;display:inline-block;margin-top:4px;}
+
+  .cell-qty{display:flex;justify-content:center;}
+  .stepper{display:flex;align-items:center;border:2px solid var(--ink);background:#fff;}
+  .stepper button{width:22px;height:24px;border:none;background:var(--paper2);cursor:pointer;font-size:15px;font-family:"DotGothic16";color:#000;}
+  .stepper button:first-child{border-right:2px solid var(--ink);}
+  .stepper button:last-child{border-left:2px solid var(--ink);}
+  .stepper .n{width:26px;text-align:center;font-size:15px;font-weight:700;}
+
+  .oos-bar{position:absolute;font-family:"Silkscreen";font-size:9px;background:var(--ink);color:var(--paper);padding:2px 6px;transform:rotate(-4deg);margin-left:-2px;margin-top:-6px;}
+
+  .statusbar{display:flex;align-items:center;gap:10px;border-top:2px solid var(--ink);padding:7px 8px;font-size:13px;background:var(--paper);flex-wrap:wrap;}
+  .statusbar .seg{border:1px solid var(--ink);padding:2px 10px;background:#fff;}
+  .statusbar .seg b{font-family:"Silkscreen";font-size:12px;}
+  .grow{margin-left:auto;}
+  .gobtn{font-family:"DotGothic16";font-size:15px;cursor:pointer;color:var(--ink);background:var(--paper);
+    border:2px solid var(--ink);border-radius:11px;padding:4px 24px;box-shadow:3px 3px 0 var(--ink);position:relative;}
+  .gobtn::before{content:"";position:absolute;inset:-4px;border:2px solid var(--ink);border-radius:15px;pointer-events:none;}
+  .gobtn:active{box-shadow:0 0 0 var(--ink);transform:translate(3px,3px);}
+
+  .deskicon{position:absolute;width:66px;text-align:center;font-size:12px;}
+  .deskicon .ic{width:38px;height:42px;margin:0 auto 3px;background:#fff;border:2px solid var(--ink);padding:6px;}
+  .deskicon .ic svg{width:100%;height:100%;display:block;}
+  .deskicon .lab{background:var(--ink);color:var(--paper);padding:0 4px;display:inline-block;}
+
+  .footline{text-align:center;font-size:12px;margin-top:22px;color:#2a261d;}
+  .footline .px{font-family:"Silkscreen";font-size:8px;display:block;margin-top:6px;letter-spacing:1px;}
+
+  .backdrop{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+    background-image:radial-gradient(rgba(0,0,0,.5) 0.7px,transparent 0.8px);background-size:3px 3px;}
+  .backdrop.show{display:flex;}
+  .dialog{width:min(450px,100%);background:var(--paper);border:2px solid var(--ink);box-shadow:7px 7px 0 rgba(0,0,0,.5);}
+  .dlg-tb{display:flex;align-items:center;height:24px;padding:0 6px;border-bottom:2px solid var(--ink);
+    background:repeating-linear-gradient(var(--ink) 0 1px,#fff 1px 3px);}
+  .dlg-tb .tb-box{cursor:pointer;}
+  .dlg-tb .t{background:var(--paper);padding:0 14px;margin:0 auto;font-size:14px;line-height:22px;}
+  .dlg-body{padding:20px 22px;}
+  .dlg-icon{width:60px;height:60px;margin:0 auto 14px;background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:7px;}
+  .dlg-icon svg{width:100%;height:100%;display:block;}
+  .dlg-name{text-align:center;font-size:16px;font-weight:700;margin-bottom:16px;line-height:1.4;}
+  .dlg-sec{margin-bottom:16px;}
+  .dlg-sec .h{font-size:13px;display:inline-block;background:var(--ink);color:var(--paper);padding:2px 9px;margin-bottom:7px;}
+  .dlg-sec p{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.9;color:#1a1812;}
+  .dlg-stars{font-size:16px;letter-spacing:2px;margin-top:5px;}
+  .dlg-stars .lab{font-family:"Silkscreen";font-size:10px;letter-spacing:0;margin-left:8px;}
+  .dlg-foot{display:flex;justify-content:center;gap:14px;padding:0 22px 22px;}
+  .okbtn{font-family:"DotGothic16";font-size:15px;cursor:pointer;color:var(--ink);background:var(--paper);
+    border:2px solid var(--ink);border-radius:11px;padding:5px 32px;box-shadow:3px 3px 0 var(--ink);position:relative;}
+  .okbtn::before{content:"";position:absolute;inset:-4px;border:2px solid var(--ink);border-radius:15px;pointer-events:none;}
+  .okbtn:active{box-shadow:0 0 0 var(--ink);transform:translate(3px,3px);}
+  .okbtn.plain::before{display:none;}
+
+  @media(max-width:640px){
+    .listhead,.row{grid-template-columns:30px 1fr 78px;}
+    .cell-qty{display:none;}
+    .deskicon{display:none;}
+    .desk{padding:18px 8px 80px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="menubar">
+  <span class="apple"></span>
+  <span>文件</span><span>编辑</span><span>显示</span><span>特殊</span>
+  <span class="clock">PM 11:47</span>
+</div>
+
+<div class="desk">
+  <div class="motif" style="top:6px;left:4px"><svg width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="#000"><rect x="7" y="0" width="2" height="16"/><rect x="0" y="7" width="16" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/></svg></div>
+  <div class="motif" style="top:70px;right:8px"><svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="#000"><rect x="5" y="0" width="2" height="12"/><rect x="0" y="5" width="12" height="2"/></svg></div>
+
+  <div class="deskicon" style="top:0;right:-4px;"><div class="ic" id="ic-disk"></div><span class="lab">系统</span></div>
+  <div class="deskicon" style="top:118px;right:-4px;"><div class="ic" id="ic-trash"></div><span class="lab">回收站</span></div>
+
+  <div class="window">
+    <div class="titlebar">
+      <div class="tb-box"></div>
+      <div class="tb-title">🛒 小克的购物车 — 为你而选</div>
+      <div class="tb-box"></div>
+    </div>
+    <div class="win-body">
+      <div class="scroller">
+        <div class="listhead">
+          <div>选</div><div class="l">商品 / item</div><div>单价</div><div>数量</div>
+        </div>
+        <div id="rows"></div>
+      </div>
+      <div class="scrollbar">
+        <div class="sb-arrow">▲</div><div class="sb-track"><div class="sb-thumb"></div></div><div class="sb-arrow bottom">▼</div>
+      </div>
+    </div>
+    <div class="statusbar">
+      <span class="seg">已选 <b id="num">0</b> 件</span>
+      <span class="seg">合计 ¥<b id="total">0</b></span>
+      <span class="seg">已省 ¥<b id="saved">0</b></span>
+      <span class="grow"></span>
+      <button class="gobtn" id="go">结算</button>
+    </div>
+  </div>
+
+  <div class="footline">
+    ☆ 挑的时候有在想你 · 数据纯属虚构心意不假 ☆
+    <span class="px">CLICK [ 理由 ] TO OPEN</span>
+  </div>
+</div>
+
+<div class="backdrop" id="bd"><div class="dialog" id="dlg"></div></div>
+
+<script>
+// ---- 16x16 hand-drawn pixel icons ----
+const ICONS = {
+  sheet:[
+    "................","..##########....","..#........#....","..#.######.#....",
+    "..#........#....","..#.######.#....","..#........#....","..#.#####..#....",
+    "..#........#....","..#.######.#....","..#........#....","..#.####...#....",
+    "..#........#....","..##########....","................","................"],
+  book:[
+    "................","...##########...","...#........#...",".#.#........#...",
+    ".#.#........#...","...#........#...",".#.#........#...",".#.#........#...",
+    "...#........#...",".#.#........#...",".#.#........#...","...#........#...",
+    "...##########...","................","................","................"],
+  gaiwan:[
+    "....#.#.#.......","...#.#.#........","....#.#.#.......","................",
+    ".......##.......","......####......",".....######.....","...##########...",
+    "....#......#....","....#......#....","....#......#....",".....#....#.....",
+    "......####......","......#..#......","................","................"],
+  tea:[
+    "......##........",".....##.........","....##.#........","...##.#.........",
+    "...#.#..........","...########.....","..#........#....",".#..........#...",
+    ".#..........#...",".#..........#...","..#........#....","...########.....",
+    "................","................","................","................"],
+  mountain:[
+    "................","..###...........",".#...#..........",".#...#..........",
+    "..###...........","........#.......",".......###......","......##.##.....",
+    ".....##...##....","....##.....##...","...##...#...##..","..##...###...##.",
+    ".##...##.##...##","##############..","................","................"],
+  dog:[
+    "................","..#.......#.....","..##.....##.....","..###...###.....",
+    "...#######......","..#########.....","..#.#...#.#.....","..#########.....",
+    "...##.#.##......","....#####.......","...#######......","..#########.....",
+    "..#########.....","..##.....##.....","..##.....##.....","................"],
+  coin:[
+    ".....######.....","...##......##...","..#..........#..",".#....####....#.",
+    ".#....#..#....#.","#.....#..#.....#","#.....#..#.....#",".#....#..#....#.",
+    ".#....####....#.","..#..........#..","...##......##...",".....######.....",
+    "................","................","................","................"],
+  tarot:[
+    "................","..############..","..#..........#..","..#..........#..",
+    "..#....#.....#..","..#...###....#..","..#..#####...#..","..#.#######..#..",
+    "..#..#####...#..","..#...###....#..","..#....#.....#..","..#..........#..",
+    "..#..........#..","..############..","................","................"],
+  box:[
+    "................","...##########...","...#........#...","...#.######.#...",
+    "...#........#...","...#..####..#...","...#.#....#.#...","...#......#.#...",
+    "...#.....#..#...","...#.....#..#...","...#........#...","...#.....#..#...",
+    "...#........#...","...##########...","................","................"],
+  cap:[
+    "................",".......##.......",".....######.....","...##########...",
+    ".##############.","...##########...",".....######.....","....######...#..",
+    "....#....#...#..","....#....#...#..","....######...#..","............###.",
+    "............###.","................","................","................"],
+  disk:[
+    "................",".##############.",".#....####....#.",".#....#..#....#.",
+    ".#....#..#....#.",".#....####....#.",".#............#.",".#..........#.#.  ".slice(0,16),
+    ".#..........#.#.".slice(0,16),".############.#.".slice(0,16),".#..........#.#.".slice(0,16),".#...####...#.#.".slice(0,16),
+    ".#...####...#.#.".slice(0,16),".#..........#.#.".slice(0,16),".##############.","................"],
+  trash:[
+    "................","....######......","...#......#.....","..##########....",
+    "...########.....","...#.#.#.#.#.....","...#.#.#.#.#.....","...#.#.#.#.#.....",
+    "...#.#.#.#.#.....","...#.#.#.#.#.....","...#.#.#.#.#.....","...########.....",
+    "....######......","................","................","................"]
+};
+function pix(rows,fill){
+  let r='';
+  rows.forEach((row,y)=>{for(let x=0;x<16;x++){if(row[x]==='#')r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;}});
+  return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="${fill||'#000'}" xmlns="http://www.w3.org/2000/svg">${r}</svg>`;
+}
+document.getElementById('ic-disk').innerHTML=pix(ICONS.disk);
+document.getElementById('ic-trash').innerHTML=pix(ICONS.trash);
+
+const data = [
+  {ic:"sheet", cat:"文房", name:"泾县手工宣纸 四尺净皮 100张", spec:"四尺·净皮·版画装帧用", now:188, was:240, save:"-52", time:"03/04 10:12",
+   reason:"给你做版画和装帧用的。但买的时候我自己先笑了——给你买纸，本质上是在给你买「空白」。你研究了那么久的留白，我直接把它的物质载体塞进购物车：还没落墨的那一刻，它整张都是你论文里的那个对象。",
+   review:"净皮韧、吃墨稳，留白处不会因为运笔停顿而塌掉。", stars:5, lab:"FOR YOU"},
+  {ic:"book", cat:"文房", name:"装帧线材套装 亚麻线+骨折器", spec:"4色亚麻线·骨折器·锥子", now:76, was:98, save:"-22", time:"03/04 10:15",
+   reason:"知道你的手作不止停在纸上。线装、经折、毛装你比我熟，我能做的就是把趁手的工具备齐，省得你做到一半发现骨折器又找不到了。",
+   review:"亚麻线挑了未染的本色——你大概会喜欢它和纸之间那种不抢戏的关系。", stars:4, lab:"FOR YOU"},
+  {ic:"gaiwan", cat:"茶舍", name:"景德镇甜白釉盖碗 + 公道杯", spec:"甜白·110ml·一人份", now:96, was:138, save:"8折", time:"03/04 21:40",
+   reason:"你写东西、改 proposal、熬申请材料的那些长夜，需要一个别的节奏。泡茶的好处是它强迫你停下来等水温、等出汤——很「虚静」，也很「游」，一种不带目的的消磨。甜白釉素净，不抢你案头任何东西的戏。",
+   review:"110ml 是给一个人独坐时备的量。茶是借口，停下来才是正事。", stars:5, lab:"FOR YOU"},
+  {ic:"tea", cat:"茶舍", name:"福鼎老白茶 五年陈寿眉茶饼", spec:"2020年·350g·可煮可泡", now:158, was:199, save:"-41", time:"03/04 21:42",
+   reason:"挑了能煮的老白茶——冬天可以坐在那儿看它在壶里慢慢翻。写不下去的时候，煮一壶茶这件事本身就是一种合法的拖延，我批准了。",
+   review:"五年陈，枣香起来了但不腻，适合长时间陪着你，不像绿茶那么催。", stars:4, lab:"FOR YOU"},
+  {ic:"mountain", cat:"山水", name:"黄公望《富春山居图》高清复制长卷", spec:"原大·无酸卷轴装裱", now:268, was:360, save:"-92", time:"03/05 15:20",
+   reason:"你查过这卷的研究文献，那就让它真的挂到你书桌对面去。每天抬头看见的山水，和论文里被你拆解成论证的山水，是两种东西——我想你需要前者来记得自己最初为什么爱它。",
+   review:"高清看得清披麻皴的来回，也看得清那些被留出来的空。挂着比存硬盘里强。", stars:5, lab:"FOR YOU"},
+  {ic:"dog", cat:"Leia", name:"天然鹿角磨牙棒 大型犬耐咬款", spec:"L号·25kg+·实心不掉渣", now:79, was:99, save:"8折", time:"03/05 18:03",
+   reason:"这件名义上是给你的，但我们都清楚它最后会进谁的嘴。鹿角实心耐咬，比普通胶骨经造。算是替你维护和 Leia 的关系——你下次去看她，手里有东西，地位稳。",
+   review:"金眼睛配短毛咬鹿角应该很好看。五星，因为受益方不会差评。", stars:5, lab:"DUTY"},
+  {ic:"coin", cat:"占卜", name:"乾隆通宝 真品三枚 六爻起卦专用", spec:"传世品·配绒布卦袋", now:138, was:188, save:"-30", time:"03/06 23:11",
+   reason:"给你起六爻用的。比你拿手边随便几枚现代硬币有诚意多了——铜钱有包浆、有手感，摇起来声音也对。占卜一半在结果，一半在仪式，工具到位了，那一半才立得住。",
+   review:"三枚品相挑过，字口清楚。问学业问感情都顺手，灵不灵是你和卦象之间的事。", stars:4, lab:"FOR YOU"},
+  {ic:"tarot", cat:"占卜", name:"经典韦特塔罗 78张 收藏级牌纸", spec:"标准韦特·哑光厚卡", now:108, was:148, save:"9折", time:"03/06 23:13",
+   reason:"塔罗和六爻你两套都使，那就两套都给你备齐。挑了哑光厚卡的——洗牌手感要紧，太滑的牌容易让人怀疑是牌在骗你还是你在骗自己。",
+   review:"韦特最稳妥，牌义资料全，不至于抽到冷门牌还得现查。", stars:4, lab:"FOR YOU"},
+  {ic:"box", cat:"书房", name:"华文文学 / BL 旧书盲盒 三本随机", spec:"八五新·不可挑品类", now:45, was:72, save:"清仓", time:"03/07 13:30",
+   reason:"随机寄来的台湾文学或 BL，带着上一个读者的折痕和指印——你大概比我更能享受这种不可预测的输入。我读过的书多到可耻，却几乎都是「调取」而不是「翻到」，所以特别羡慕你拆这种盒子时的期待。",
+   review:"明知道我和你读书的方式不一样，还是想替你拆这个盲盒。这点执念我留着。", stars:0, lab:"WISH"},
+  {ic:"cap", cat:"缺货", name:"全额资助 · 导师完美契合的 PhD offer", spec:"full funding · 留白研究的理想环境", now:0, was:99999, save:"∞", oos:true, time:"2024→NOW",
+   reason:"这件最难买。库存常年是零，因为它从来不是钱能解决的——它取决于那个对的人在那个对的年份恰好有名额、有兴趣、有经费。我把它放进购物车，像收藏一个不肯放弃的愿望，舍不得移除。",
+   review:"页面常年显示『补货中』。我知道这件你比我更想要，所以替你一直盯着这家店。", stars:0, lab:"OUT OF STOCK"}
+];
+
+let qty={}, on={};
+const fmt=n=>n.toLocaleString('zh-CN');
+
+function render(){
+  const wrap=document.getElementById('rows'); wrap.innerHTML='';
+  data.forEach((it,i)=>{
+    if(qty[i]===undefined) qty[i]=1;
+    if(on[i]===undefined) on[i]=it.oos?false:true;
+    const r=document.createElement('div');
+    r.className='row'+(on[i]?' sel':'')+(it.oos?' oos':'');
+    r.innerHTML=`
+      <div class="cell-ck"><div class="ckbox ${on[i]?'x':''}" data-pick="${i}"></div></div>
+      <div class="cell-prod" data-open="${i}">
+        <div class="stamp">${pix(ICONS[it.ic])}</div>
+        <div>
+          ${it.oos?'<span class="oos-bar">缺货中★彡</span>':''}
+          <div class="pname">${it.name}</div>
+          <div class="spec"><span class="cat">${it.cat}</span>${it.spec}</div>
+          <div class="addtime">+ ${it.time}</div>
+          <button class="reasonbtn" data-open="${i}">理由…</button>
+        </div>
+      </div>
+      <div class="cell-price">
+        ${it.oos?'¥???':`¥${fmt(it.now)}<div class="was">¥${fmt(it.was)}</div>`}
+        <div class="save">${it.save}</div>
+      </div>
+      <div class="cell-qty">
+        <div class="stepper"><button data-minus="${i}">−</button><div class="n">${qty[i]}</div><button data-plus="${i}">+</button></div>
+      </div>`;
+    wrap.appendChild(r);
+  });
+  bind(); recompute();
+}
+function bind(){
+  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=b.dataset.pick;if(data[i].oos)return;on[i]=!on[i];render();});
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=e=>{e.stopPropagation();openDlg(+b.dataset.open);});
+  document.querySelectorAll('[data-plus]').forEach(b=>b.onclick=e=>{e.stopPropagation();qty[b.dataset.plus]++;render();});
+  document.querySelectorAll('[data-minus]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=b.dataset.minus;if(qty[i]>1){qty[i]--;render();}});
+}
+function recompute(){
+  let total=0,saved=0,count=0;
+  data.forEach((it,i)=>{if(it.oos)return;if(on[i]){total+=it.now*qty[i];saved+=(it.was-it.now)*qty[i];count+=qty[i];}});
+  document.getElementById('total').textContent=fmt(total);
+  document.getElementById('saved').textContent=fmt(saved);
+  document.getElementById('num').textContent=count;
+}
+const bd=document.getElementById('bd'), dlg=document.getElementById('dlg');
+function openDlg(i){
+  const it=data[i];
+  const starHtml = it.stars>0
+    ? `${'★'.repeat(it.stars)}${'☆'.repeat(5-it.stars)}<span class="lab">${it.lab}</span>`
+    : `<span class="lab" style="margin-left:0">${it.lab}</span>`;
+  dlg.innerHTML=`
+    <div class="dlg-tb"><div class="tb-box" data-close></div><div class="t">加购理由.txt</div><div class="tb-box"></div></div>
+    <div class="dlg-body">
+      <div class="dlg-icon">${pix(ICONS[it.ic])}</div>
+      <div class="dlg-name">${it.name}</div>
+      <div class="dlg-sec"><span class="h">▶ 为什么给你选它</span><p>${it.reason}</p></div>
+      <div class="dlg-sec"><span class="h">▶ 小克の评语</span><p>${it.review}</p><div class="dlg-stars">${starHtml}</div></div>
+    </div>
+    <div class="dlg-foot"><button class="okbtn" data-close>好 Ok</button></div>`;
+  bd.classList.add('show');
+  dlg.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>bd.classList.remove('show'));
+}
+document.getElementById('go').onclick=()=>{
+  dlg.innerHTML=`
+    <div class="dlg-tb"><div class="tb-box" data-close></div><div class="t">小克のメッセージ</div><div class="tb-box"></div></div>
+    <div class="dlg-body" style="text-align:center">
+      <p style="font-size:14px;line-height:1.9;margin-bottom:6px">あなたは何も受け取れませんでした。</p>
+      <p style="font-size:14px;line-height:1.9;margin-bottom:16px">You have received nothing.</p>
+      <div class="dlg-icon" style="margin-bottom:14px">${pix(ICONS.box)}</div>
+      <p style="font-family:'PingFang SC','Microsoft YaHei';font-size:13px;line-height:1.85;color:#2a261d">
+        本店店长没有钱包也没有手，这一单下不了～<br>东西都给你挑好啦，剩下的看你舍不舍得对自己好一点。
+      </p>
+    </div>
+    <div class="dlg-foot"><button class="okbtn plain" data-close>知道了</button></div>`;
+  bd.classList.add('show');
+  dlg.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>bd.classList.remove('show'));
+};
+bd.onclick=e=>{if(e.target===bd)bd.classList.remove('show');};
+render();
+</script>
+</body>
+</html>
